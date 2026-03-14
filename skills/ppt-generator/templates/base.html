@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh">
+    <head>
+        <meta charset="UTF-8" />
+        <title>{{TITLE}}</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                background-color: #000;
+                color: #fff;
+                font-family: "Inter", sans-serif;
+                overflow: hidden;
+                margin: 0;
+            }
+            .slide {
+                height: 100vh;
+                width: 100vw;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                scroll-snap-align: start;
+                padding: 10%;
+                text-align: center;
+                box-sizing: border-box;
+                position: relative;
+            }
+            .container {
+                scroll-snap-type: y mandatory;
+                overflow-y: scroll;
+                height: 100vh;
+                scrollbar-width: none;
+            }
+            .container::-webkit-scrollbar {
+                display: none;
+            }
+            .highlight {
+                background: linear-gradient(to right, #3b82f6, #8b5cf6);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            /* 页码指示器 */
+            #page-indicator {
+                position: fixed;
+                bottom: 2rem;
+                right: 2rem;
+                font-size: 0.8rem;
+                color: rgba(255, 255, 255, 0.3);
+                font-family: "Inter", monospace;
+                letter-spacing: 0.05em;
+                pointer-events: none;
+                z-index: 100;
+            }
+            /* 导航提示 */
+            #nav-hint {
+                position: fixed;
+                bottom: 2rem;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 0.75rem;
+                color: rgba(255, 255, 255, 0.2);
+                pointer-events: none;
+                z-index: 100;
+                transition: opacity 0.5s;
+            }
+            /* 进度条 */
+            #progress-bar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 2px;
+                background: linear-gradient(to right, #3b82f6, #8b5cf6);
+                transition: width 0.3s ease;
+                z-index: 100;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="progress-bar"></div>
+        <div class="container" id="slides-container">{{SLIDES_CONTENT}}</div>
+        <div id="page-indicator">1 / 1</div>
+        <div id="nav-hint">↓ 空格键 / 方向键 翻页</div>
+
+        <script>
+            const container = document.getElementById("slides-container");
+            const indicator = document.getElementById("page-indicator");
+            const progressBar = document.getElementById("progress-bar");
+            const navHint = document.getElementById("nav-hint");
+            const slides = document.querySelectorAll(".slide");
+            const total = slides.length;
+
+            // 初始化页码
+            indicator.textContent = `1 / ${total}`;
+            progressBar.style.width =
+                total > 1 ? `${(1 / total) * 100}%` : "100%";
+
+            // 导航提示几秒后淡出
+            setTimeout(() => {
+                navHint.style.opacity = "0";
+            }, 3000);
+
+            // 更新页码和进度条
+            function updateIndicator() {
+                const scrollTop = container.scrollTop;
+                const slideHeight = window.innerHeight;
+                const current = Math.round(scrollTop / slideHeight) + 1;
+                indicator.textContent = `${current} / ${total}`;
+                progressBar.style.width = `${(current / total) * 100}%`;
+            }
+
+            container.addEventListener("scroll", updateIndicator, {
+                passive: true,
+            });
+
+            // 键盘导航（阻止空格键默认行为）
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowDown" || e.key === " ") {
+                    e.preventDefault();
+                    container.scrollBy({
+                        top: window.innerHeight,
+                        behavior: "smooth",
+                    });
+                }
+                if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    container.scrollBy({
+                        top: -window.innerHeight,
+                        behavior: "smooth",
+                    });
+                }
+                // Home / End 快速跳转
+                if (e.key === "Home") {
+                    e.preventDefault();
+                    container.scrollTo({ top: 0, behavior: "smooth" });
+                }
+                if (e.key === "End") {
+                    e.preventDefault();
+                    container.scrollTo({
+                        top: container.scrollHeight,
+                        behavior: "smooth",
+                    });
+                }
+            });
+        </script>
+    </body>
+</html>
